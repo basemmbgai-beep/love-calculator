@@ -18,13 +18,24 @@ jobs:
       - name: Copy site as offline fallback
         run: cp index.html android/app/src/main/assets/index.html
       - name: Build release APK
-        run: gradle -p android assembleRelease -Pvcode=${{ github.run_number }}
+        run: |
+          set +e
+          gradle -p android assembleRelease --stacktrace -Pvcode=${{ github.run_number }} 2>&1 | tee build.log
+          exit ${PIPESTATUS[0]}
+      - name: Save error log on failure
+        if: failure()
+        run: |
+          git config user.name github-actions; git config user.email actions@github.com
+          git checkout --orphan buildlog
+          git rm -rf . -q || true
+          tail -n 120 ../build.log > build-tail.txt 2>/dev/null || tail -n 120 "$GITHUB_WORKSPACE/build.log" > build-tail.txt
+          git add build-tail.txt && git commit -qm "build log" && git push -f origin buildlog
       - name: Rename
         run: cp android/app/build/outputs/apk/release/app-release.apk love-calculator.apk
       - name: Publish to release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk
-          name: Love Calculator APK
+          name: v${{ github.run_number }}
           make_latest: true
           files: love-calculator.apk

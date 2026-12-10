@@ -70,6 +70,9 @@ input:focus{border-color:var(--rose)}
 #llist button.sel{background:rgba(255,45,107,.2);color:#fff}
 #llist .none{padding:12px;color:var(--mute);font-size:13px}
 .hb{height:auto;vertical-align:middle;margin:-.45em .08em;filter:drop-shadow(0 0 10px rgba(255,45,107,.6));animation:beat 1.8s ease-in-out infinite}
+.upd{position:fixed;bottom:18px;inset-inline-start:18px;z-index:9;width:92px;height:86px;border:0;background:none;cursor:pointer;padding:0;filter:drop-shadow(0 0 14px rgba(255,45,107,.7));animation:beat 1.4s ease-in-out infinite}
+.upd[hidden]{display:none}
+.upd svg{width:100%;height:100%}
 .p{position:fixed;z-index:0;color:var(--rose);opacity:0;pointer-events:none;animation:up 6s linear forwards}
 @keyframes up{0%{opacity:0;transform:translateY(0)}15%{opacity:.5}100%{opacity:0;transform:translateY(-90vh) rotate(20deg)}}
 </style>
@@ -82,6 +85,7 @@ input:focus{border-color:var(--rose)}
     <ul id="llist" role="listbox"></ul>
   </div>
 </div>
+<button type="button" class="upd" id="upd" hidden aria-label="Update"><svg viewBox="0 0 100 92"><defs><linearGradient id="ug" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b94"/><stop offset="1" stop-color="#d4103f"/></linearGradient></defs><path d="M50 88C20 64 4 48 4 28 4 14 15 4 28 4c9 0 17 5 22 13C55 9 63 4 72 4c13 0 24 10 24 24 0 20-16 36-46 60z" fill="url(#ug)"/><path d="M22 17c-8 3-12 9-12 17" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="3" stroke-linecap="round"/><text id="updt" x="50" y="40" text-anchor="middle" dominant-baseline="central" font-size="19" fill="#fff" font-weight="700" font-family="Tajawal,sans-serif">↻</text></svg></button>
 <main class="card">
   <section class="view on" id="v1">
     <h1 id="tt"></h1>
@@ -440,6 +444,29 @@ zh:["{h}计算器","爱情"],ja:["{h}計算機","ラブ"],ko:["{h} 계산기","�
   $('go').addEventListener('click',run);
   ['a','b'].forEach(function(i){$(i).addEventListener('keydown',function(e){if(e.key==='Enter'){i==='a'?$('b').focus():run()}})});
   $('again').addEventListener('click',function(){cancelAnimationFrame(raf);$('a').value='';$('b').value='';show('v1');$('a').focus()});
+
+  // زر التحديث على شكل قلب: يظهر داخل التطبيق فقط عند وجود نسخة APK أحدث
+  (function(){
+    if(!window.Android||!Android.version)return;
+    var UPD={ar:"تحديث",en:"Update",tr:"Güncelle",nl:"Update",de:"Update",fr:"Mettre à jour",es:"Actualizar",fa:"به‌روزرسانی",prs:"تازه‌سازی",ckb:"نوێکردنەوە",kmr:"Nûkirin"};
+    var url=null;
+    function check(){
+      fetch('https://api.github.com/repos/basemmbgai-beep/love-calculator/releases/tags/apk',{cache:'no-store'})
+        .then(function(r){return r.json()})
+        .then(function(j){
+          var latest=parseInt(String(j.name||'').replace(/\D/g,''),10)||0;
+          var a=(j.assets||[])[0];
+          if(a&&latest>Android.version()){
+            url=a.browser_download_url;
+            $('updt').textContent=UPD[cur]||'↻';
+            $('updt').setAttribute('font-size',(UPD[cur]||'↻').length>6?15:19);
+            $('upd').hidden=false;
+          }
+        }).catch(function(){});
+    }
+    $('upd').addEventListener('click',function(){if(url)Android.open(url)});
+    check();setInterval(check,120000);
+  })();
 })();
 </script>
 </body>
