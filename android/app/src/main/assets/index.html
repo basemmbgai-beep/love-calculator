@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>حاسبة الحب</title>
+<meta name="claude:search" content="Love calculator: type your name and your partner's name in any language and a glowing heart fills up with a compatibility percentage, a short sweet (or honest) message and three small score bars. Dark romantic look with crimson glow. Also known as love tester or name compatibility game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0610;--card:rgba(255,255,255,.04);--line:rgba(255,255,255,.1);--txt:#f4eaf0;--mute:#a9929f;--rose:#ff2d6b;--rose2:#ff5c8a;--deep:#7a0f3a}
+*{box-sizing:border-box;margin:0}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--txt);font-family:'Tajawal',system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:20px;overflow-x:hidden;position:relative;min-height:100vh}
+body::before,body::after{content:"";position:fixed;border-radius:50%;filter:blur(90px);z-index:0;pointer-events:none}
+body::before{width:520px;height:520px;background:#a1124a;opacity:.55;left:-160px;top:-120px}
+body::after{width:480px;height:480px;background:#6b0f5e;opacity:.45;right:-140px;bottom:-140px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+.card{position:relative;z-index:1;width:100%;max-width:400px;min-height:520px;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:34px 28px;backdrop-filter:blur(14px);box-shadow:0 30px 80px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06)}
+.view{display:none;animation:fade .6s ease both}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+h1{font-family:'Amiri',serif;font-weight:400;font-size:34px;text-align:center;line-height:1.2}
+h1 em{color:var(--rose2);font-style:normal}
+.sub{text-align:center;color:var(--mute);font-size:14px;margin:8px 0 28px}
+label{display:block;font-size:11px;letter-spacing:.12em;color:var(--mute);margin-bottom:4px}
+label b{color:var(--rose2);font-weight:500;margin-inline-end:6px}
+input{width:100%;background:none;border:0;border-bottom:1px solid var(--line);color:var(--txt);font:inherit;font-size:20px;padding:8px 2px;outline:none;transition:border-color .3s}
+input::placeholder{color:#6d5a67}
+input:focus{border-color:var(--rose)}
+.amp{text-align:center;font-family:'Amiri',serif;font-size:30px;color:var(--rose);margin:14px 0}
+.types{display:flex;gap:10px;margin-top:26px}
+.chip{flex:1;cursor:pointer;font:inherit;font-size:15px;color:var(--mute);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;padding:11px 8px;transition:all .25s}
+.chip.on{color:#fff;border-color:var(--rose);background:rgba(255,45,107,.18);box-shadow:0 0 18px rgba(255,45,107,.25)}
+.btn{width:100%;margin-top:22px;border:0;cursor:pointer;color:#fff;font:inherit;font-weight:700;font-size:16px;padding:15px;border-radius:999px;background:linear-gradient(135deg,var(--rose),#e0124f);box-shadow:0 10px 30px rgba(255,45,107,.4);transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:rgba(255,255,255,.06);box-shadow:none;border:1px solid var(--line);margin-top:22px;font-weight:500}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.names{text-align:center;font-family:'Amiri',serif;font-size:24px;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
+.names i{color:var(--rose);font-style:normal;font-size:18px}
+.heartwrap{width:170px;height:156px;margin:20px auto 0;position:relative;filter:drop-shadow(0 0 22px rgba(255,45,107,.45))}
+.heartwrap.beat{animation:beat 1s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.08)}30%{transform:scale(1)}45%{transform:scale(1.05)}}
+.pct{text-align:center;font-family:'Amiri',serif;font-size:64px;line-height:1;margin-top:8px;direction:ltr}
+.pct sup{font-size:24px;color:var(--rose2);margin-inline-start:2px}
+.state{text-align:center;color:var(--mute);font-size:12px;letter-spacing:.2em;margin-top:6px;min-height:18px}
+.res{opacity:0;transform:translateY(8px);transition:all .7s}
+.res.on{opacity:1;transform:none}
+.label{text-align:center;font-family:'Amiri',serif;font-size:26px;color:var(--rose2);margin-top:10px}
+.msg{text-align:center;color:#e6d3dd;font-size:15.5px;line-height:1.8;margin:8px 4px 18px}
+.bar{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mute);margin:9px 0}
+.bar span:first-child{width:74px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .t{flex:1;height:4px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden}
+.bar .t i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,var(--deep),var(--rose));transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.bar span:last-child{width:34px;text-align:end;direction:ltr}
+.lang{position:fixed;top:14px;inset-inline-end:14px;z-index:9;font-size:14px}
+.lb{display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--txt);font:inherit;font-size:13px;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:999px;padding:7px 12px;backdrop-filter:blur(8px)}
+.lb .car{font-size:10px;color:var(--mute)}
+.lp{position:absolute;top:calc(100% + 8px);inset-inline-end:0;width:235px;max-height:min(62vh,430px);display:flex;flex-direction:column;background:rgba(26,10,22,.97);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.lp[hidden],.lq[hidden]{display:none}
+.lh{display:flex;gap:8px;align-items:center;padding:8px;border-bottom:1px solid var(--line)}
+.ls{cursor:pointer;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;padding:6px 10px;color:var(--txt);font-size:14px}
+.lq{flex:1;min-width:0;background:rgba(255,255,255,.06);border:1px solid var(--rose);border-radius:10px;color:var(--txt);font:inherit;font-size:14px;padding:7px 10px;outline:none;border-bottom-width:1px}
+#llist{list-style:none;padding:4px;margin:0;overflow-y:auto}
+#llist button{display:block;width:100%;text-align:start;background:none;border:0;color:var(--txt);font:inherit;font-size:14px;padding:9px 12px;border-radius:10px;cursor:pointer}
+#llist button:hover,#llist button:focus-visible{background:rgba(255,255,255,.08);outline:none}
+#llist button.sel{background:rgba(255,45,107,.2);color:#fff}
+#llist .none{padding:12px;color:var(--mute);font-size:13px}
+.hb{height:auto;vertical-align:middle;margin:-.45em .08em;filter:drop-shadow(0 0 10px rgba(255,45,107,.6));animation:beat 1.8s ease-in-out infinite}
+.p{position:fixed;z-index:0;color:var(--rose);opacity:0;pointer-events:none;animation:up 6s linear forwards}
+@keyframes up{0%{opacity:0;transform:translateY(0)}15%{opacity:.5}100%{opacity:0;transform:translateY(-90vh) rotate(20deg)}}
+</style>
+</head>
+<body>
+<div class="lang" id="langbox">
+  <button type="button" class="lb" id="lbtn" aria-haspopup="listbox" aria-expanded="false"><span aria-hidden="true">🌐</span><span id="lcur"></span><span class="car" aria-hidden="true">▾</span></button>
+  <div class="lp" id="lpanel" hidden>
+    <div class="lh"><button type="button" id="lsb" class="ls" aria-label="Search">🔍</button><input id="lq" class="lq" hidden dir="auto" placeholder="ابحث عن لغة · Search" autocomplete="off"></div>
+    <ul id="llist" role="listbox"></ul>
+  </div>
+</div>
+<main class="card">
+  <section class="view on" id="v1">
+    <h1 id="tt"></h1>
+    <p class="sub" id="sb"></p>
+    <label for="a"><b>01</b><span id="l1"></span></label>
+    <input id="a" dir="auto" autocomplete="off" maxlength="40">
+    <div class="amp">&amp;</div>
+    <label for="b"><b>02</b><span id="l2"></span></label>
+    <input id="b" dir="auto" autocomplete="off" maxlength="40">
+    <div class="types" id="types" role="radiogroup" aria-label="نوع العلاقة">
+      <button type="button" class="chip on" data-t="lovers" role="radio" aria-checked="true" id="c1"></button>
+      <button type="button" class="chip" data-t="married" role="radio" aria-checked="false" id="c2"></button>
+    </div>
+    <button class="btn" id="go"></button>
+  </section>
+
+  <section class="view" id="v2">
+    <div class="names"><span id="na"></span><i>♥</i><span id="nb"></span></div>
+    <div class="heartwrap" id="hw">
+      <svg viewBox="0 0 100 92" width="170" height="156" aria-hidden="true">
+        <defs>
+          <path id="hp" d="M50 88C20 64 4 48 4 28 4 14 15 4 28 4c9 0 17 5 22 13C55 9 63 4 72 4c13 0 24 10 24 24 0 20-16 36-46 60z"/>
+          <clipPath id="hc"><use href="#hp"/></clipPath>
+          <linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b94"/><stop offset="1" stop-color="#e0124f"/></linearGradient>
+        </defs>
+        <use href="#hp" fill="rgba(255,255,255,.05)" stroke="rgba(255,120,160,.6)" stroke-width="1.5"/>
+        <g clip-path="url(#hc)">
+          <g id="liq" transform="translate(0 95)">
+            <path fill="url(#lg)" d="M-100 0 Q-75 -5 -50 0 T0 0 T50 0 T100 0 T150 0 T200 0 V120 H-100Z">
+              <animateTransform attributeName="transform" type="translate" from="-50 0" to="0 0" dur="1.6s" repeatCount="indefinite"/>
+            </path>
+          </g>
+        </g>
+        <path d="M24 16c-8 3-13 10-13 18" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="pct"><span id="num">0</span><sup>%</sup></div>
+    <div class="state" id="state"></div>
+    <div class="res" id="res">
+      <div class="label" id="lbl"></div>
+      <p class="msg" id="msg"></p>
+      <div class="bar"><span id="k1"></span><div class="t"><i id="b1"></i></div><span id="n1"></span></div>
+      <div class="bar"><span id="k2"></span><div class="t"><i id="b2"></i></div><span id="n2"></span></div>
+      <div class="bar"><span id="k3"></span><div class="t"><i id="b3"></i></div><span id="n3"></span></div>
+      <button class="btn ghost" id="again"></button>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+
+  // تنظيف الاسم: يقبل أي لغة، يتجاهل الحركات والمسافات وحالة الأحرف
+  function clean(s){
+    s=s.normalize('NFKC').toLowerCase();
+    s=s.replace(/[ً-ٰٟـ]/g,'')
+       .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
+       .normalize('NFD').replace(/[̀-ͯ]/g,'');
+    var out='';
+    for(var ch of s){ if(/[\p{L}\p{N}]/u.test(ch)) out+=ch; }
+    return out;
+  }
+  // هاش ثابت: نفس الاسمين = نفس النتيجة (بأي ترتيب)
+  function hash(str,seed){
+    var h=(2166136261^seed)>>>0;
+    for(var ch of str){
+      h=Math.imul(h^ch.codePointAt(0),16777619)>>>0;
+      h^=h>>>13; h=Math.imul(h,0x5bd1e995)>>>0; h^=h>>>15;
+    }
+    return h>>>0;
+  }
+  function calc(a,b){
+    // نتيجة مختلفة في كل مرة (عشوائية)
+    var score=8+Math.floor(Math.random()*93);            // 8 → 100
+    function sub(){var v=score+Math.floor(Math.random()*31)-15;return Math.max(4,Math.min(100,v))}
+    return {score:score,s:[sub(),sub(),sub()],pick:Math.floor(Math.random()*1000)};
+  }
+
+  var LANGS={
+ar:{n:"العربية",rtl:1,u:["حاسبة <em>الحب</em>","اسمان. نسبة واحدة. بدون أعذار.","اسمك","اسم الشريك","اكتب اسمك (بأي لغة)","اكتب اسم الشريك","💞 عشّاق","💍 متزوجين","احسب التوافق ♥","نقرأ النجوم…","جرّب اثنين آخرين","الانسجام","الثقة","الشغف"],
+ t:[["مو هيك الموضوع…","البيت بدو ترميم"],["محتاجين شغل","بدها اهتمام"],["فرصة حلوة","بيت مستقر"],["توافق جميل","زوجان متفاهمان"],["حب حقيقي","مودة ورحمة"],["توأم الروح","قصة عمر كاملة"]],
+ l:[["الأرقام ما كانت لصالحكم هالمرة، بس القلوب أحياناً ما بتقرأ الأرقام. جرّبوا تكونوا أصدقاء أول.","التوافق ضعيف بالحسابات، لكن المعجزات بتصير. بس لا تعتمد عليها كتير!"],["في شرارة صغيرة، بس بدها صبر وكتير تفاهم حتى تصير نار.","الاختلاف كبير، لكن الحب الحقيقي بيبني جسور. الموضوع بإيديكم."],["في توافق لطيف بينكم، شوية اهتمام زيادة وبتصير القصة أحلى.","نص الطريق مقطوع. الباقي بيعتمد على الكلمة الطيبة والصدق."],["بينكم كيمياء واضحة! حافظوا على الضحك المشترك، هو سر الحكاية.","قلبين ماشيين بنفس الاتجاه تقريباً. هيدا الحب اللي بيكبر مع الأيام."],["أنتم لبعض فعلاً! كل واحد فيكم بيكمّل التاني بطريقة نادرة.","توافق رائع، والنجوم نفسها غيرانة منكم. خلّوا الحب دايماً أول أولوياتكم."],["نادراً بنشوف هيك نتيجة! أنتم قصة حب كاملة وما بدها غير الزواج 💍","قلب واحد بجسدين. الله يجمعكم على الخير دايماً ويديم المحبة بينكم."]],
+ m:[["الحسابات مو مبشّرة، بس العشرة أكبر من الأرقام. اجلسوا وحكوا بصراحة وصفّوا القلوب.","في فجوة واضحة بينكم، والعلاج بالحوار والصبر وشوية تنازل من الطرفين."],["الروتين أخد من الحب جزء. طلعة حلوة أو كلمة طيبة بترجّع الدفا للبيت.","الزواج شراكة، وكل ما زاد الاحترام والاهتمام كل ما قرّبتوا أكتر."],["بيتكم ماشي منيح، وشوية مفاجآت صغيرة بتجدّد الحب كل يوم.","عشرة طيبة وتفاهم معقول. خصّصوا وقت لبعض بعيد عن الأولاد والشغل."],["بيت مليان مودة ورحمة. حافظوا على الشكر والكلمة الحلوة بينكم.","أنتم سند لبعض بالفعل. الله يديم المحبة والتفاهم بينكم."],["زواج متناغم وقلبين متفاهمين. هيك البيوت بتنبني وبتدوم.","بعد كل هالعشرة لسا الحب كبير بينكم. بارك الله لكم ببعض."],["رفيق دربك وتوأم روحك! الله يحفظكم لبعض ويبارك بيتكم وعمركم.","نتيجة نادرة: حب وتفاهم واحترام. الله يديمكم ذخر لبعض ولأولادكم."]]},
+en:{n:"English",u:["The <em>Love</em> Calculator","Two names. One number. Zero excuses.","Your name","Partner's name","Type your name (any language)","Type your partner's name","💞 Lovers","💍 Married","Calculate compatibility ♥","Reading the stars…","Try another pair","Harmony","Trust","Passion"],
+ t:["Not quite it…","Needs some work","A nice chance","Lovely match","True love","Soulmates"],
+ l:["The numbers aren't on your side this time, but hearts don't read numbers. Maybe start as friends.","A small spark. It needs patience and understanding to become a flame.","There's a sweet connection. A little more attention and the story gets better.","Real chemistry between you! Keep laughing together, it's the secret.","You belong together! Each of you completes the other in a rare way.","Rarely seen! A complete love story. 💍"],
+ m:["The numbers worry us, but your years together matter more. Sit down, talk honestly, and mend things.","Routine has taken some of the warmth. A small outing or a kind word brings it back.","Your home runs well. Little surprises keep love fresh every day.","A home full of affection. Keep the thank-yous and kind words coming.","A harmonious marriage, two hearts in tune. This is how homes last.","Life partner and soulmate! May you always be each other's support."]},
+tr:{n:"Türkçe",u:["<em>Aşk</em> Hesaplayıcı","İki isim. Tek sayı. Bahane yok.","Adın","Partnerinin adı","Adını yaz (her dilde)","Partnerinin adını yaz","💞 Sevgililer","💍 Evliler","Uyumu hesapla ♥","Yıldızlar okunuyor…","Başka bir çift dene","Uyum","Güven","Tutku"],
+ t:["Pek değil…","Emek ister","Güzel bir şans","Güzel uyum","Gerçek aşk","Ruh eşi"],
+ l:["Bu sefer rakamlar yanınızda değil ama kalpler rakam okumaz. Belki önce arkadaş olun.","Küçük bir kıvılcım var; alev olması için sabır ve anlayış lazım.","Tatlı bir bağ var. Biraz daha ilgiyle hikâye güzelleşir.","Aranızda belli bir kimya var! Birlikte gülmeye devam edin.","Birbiriniz için yaratılmışsınız! Birbirinizi nadir bir şekilde tamamlıyorsunuz.","Çok nadir bir sonuç! Tam bir aşk hikâyesi. 💍"],
+ m:["Rakamlar kaygı verici ama yılların emeği daha değerli. Oturun, açıkça konuşun, gönül alın.","Rutin sıcaklığın bir kısmını aldı. Küçük bir gezi ya da güzel bir söz geri getirir.","Yuvanız iyi gidiyor. Küçük sürprizler aşkı her gün taze tutar.","Sevgi dolu bir yuva. Teşekkür etmeyi ve güzel sözleri eksik etmeyin.","Uyumlu bir evlilik, iki ahenkli kalp. Yuvalar böyle kalıcı olur.","Hayat arkadaşı ve ruh eşi! Birbirinize hep destek olun."]},
+nl:{n:"Nederlands",u:["De <em>Liefdes</em>calculator","Twee namen. Eén getal. Geen excuses.","Jouw naam","Naam van je partner","Typ je naam (in elke taal)","Typ de naam van je partner","💞 Geliefden","💍 Getrouwd","Bereken de match ♥","De sterren lezen…","Probeer een ander stel","Harmonie","Vertrouwen","Passie"],
+ t:["Niet echt…","Werk aan de winkel","Mooie kans","Mooie match","Ware liefde","Zielsverwanten"],
+ l:["De cijfers zitten er deze keer niet mee, maar harten lezen geen cijfers. Begin misschien als vrienden.","Een klein vonkje; geduld en begrip maken er een vlam van.","Er is een lieve band. Wat meer aandacht en het verhaal wordt mooier.","Echte chemie tussen jullie! Blijf samen lachen.","Jullie horen bij elkaar! Jullie vullen elkaar op een zeldzame manier aan.","Zeldzaam! Een compleet liefdesverhaal. 💍"],
+ m:["De cijfers baren zorgen, maar jullie jaren samen wegen zwaarder. Praat eerlijk en herstel wat nodig is.","De routine heeft wat warmte weggenomen. Een uitstapje of lief woord brengt het terug.","Jullie huis draait goed. Kleine verrassingen houden de liefde fris.","Een huis vol genegenheid. Blijf dankbaar zijn en lieve woorden zeggen.","Een harmonieus huwelijk, twee harten in de maat. Zo blijven huizen sterk.","Levenspartner en zielsverwant! Mogen jullie elkaars steun blijven."]},
+de:{n:"Deutsch",u:["Der <em>Liebes</em>rechner","Zwei Namen. Eine Zahl. Keine Ausreden.","Dein Name","Name deines Partners","Gib deinen Namen ein (jede Sprache)","Gib den Namen deines Partners ein","💞 Verliebte","💍 Verheiratet","Kompatibilität berechnen ♥","Die Sterne werden gelesen…","Anderes Paar testen","Harmonie","Vertrauen","Leidenschaft"],
+ t:["Eher nicht…","Braucht Arbeit","Gute Chance","Schönes Paar","Wahre Liebe","Seelenverwandte"],
+ l:["Die Zahlen stehen diesmal nicht für euch, aber Herzen lesen keine Zahlen. Vielleicht erst Freunde sein.","Ein kleiner Funke; mit Geduld und Verständnis wird eine Flamme daraus.","Da ist eine süße Verbindung. Etwas mehr Aufmerksamkeit und es wird schöner.","Echte Chemie zwischen euch! Lacht weiter zusammen.","Ihr gehört zusammen! Ihr ergänzt euch auf seltene Weise.","Selten! Eine komplette Liebesgeschichte. 💍"],
+ m:["Die Zahlen machen Sorgen, doch gemeinsame Jahre zählen mehr. Sprecht offen miteinander.","Der Alltag hat etwas Wärme genommen. Ein Ausflug oder ein liebes Wort bringt sie zurück.","Euer Zuhause läuft gut. Kleine Überraschungen halten die Liebe frisch.","Ein Zuhause voller Zuneigung. Bleibt dankbar und freundlich zueinander.","Eine harmonische Ehe, zwei Herzen im Takt. So halten Ehen.","Lebenspartner und Seelenverwandte! Möget ihr einander immer Halt sein."]},
+fr:{n:"Français",u:["Le <em>Love</em> Calculateur","Deux prénoms. Un chiffre. Zéro excuse.","Ton prénom","Prénom du partenaire","Écris ton prénom (toute langue)","Écris le prénom du partenaire","💞 Amoureux","💍 Mariés","Calculer la compatibilité ♥","Lecture des étoiles…","Essayer un autre duo","Harmonie","Confiance","Passion"],
+ t:["Pas vraiment…","À travailler","Belle chance","Beau duo","Vrai amour","Âmes sœurs"],
+ l:["Les chiffres ne sont pas pour vous cette fois, mais le cœur ne lit pas les chiffres. Commencez peut-être en amis.","Une petite étincelle ; patience et compréhension en feront une flamme.","Il y a un joli lien. Un peu plus d'attention et l'histoire s'embellit.","Une vraie alchimie entre vous ! Continuez à rire ensemble.","Vous êtes faits l'un pour l'autre ! Vous vous complétez de façon rare.","Rare ! Une histoire d'amour complète. 💍"],
+ m:["Les chiffres inquiètent, mais vos années ensemble comptent plus. Parlez franchement et réparez ce qui doit l'être.","La routine a pris un peu de chaleur. Une sortie ou un mot tendre la ramène.","Votre foyer va bien. De petites surprises gardent l'amour vivant.","Un foyer plein d'affection. Gardez les mercis et les mots doux.","Un mariage harmonieux, deux cœurs à l'unisson. Ainsi durent les foyers.","Compagnons de vie et âmes sœurs ! Soyez toujours le soutien l'un de l'autre."]},
+es:{n:"Español",u:["La <em>Calculadora</em> del Amor","Dos nombres. Un número. Cero excusas.","Tu nombre","Nombre de tu pareja","Escribe tu nombre (cualquier idioma)","Escribe el nombre de tu pareja","💞 Enamorados","💍 Casados","Calcular compatibilidad ♥","Leyendo las estrellas…","Probar otra pareja","Armonía","Confianza","Pasión"],
+ t:["No tanto…","Hay que trabajar","Buena oportunidad","Bonita pareja","Amor verdadero","Almas gemelas"],
+ l:["Esta vez los números no están de su lado, pero el corazón no lee números. Quizá empiecen como amigos.","Hay una chispa; con paciencia y comprensión se hará llama.","Hay una conexión dulce. Algo más de atención y la historia mejora.","¡Hay química real entre ustedes! Sigan riendo juntos.","¡Están hechos el uno para el otro! Se complementan de forma única.","¡Muy raro! Una historia de amor completa. 💍"],
+ m:["Los números preocupan, pero sus años juntos valen más. Hablen con sinceridad y reparen lo necesario.","La rutina se llevó algo de calor. Una salida o una palabra amable lo devuelve.","Su hogar va bien. Las pequeñas sorpresas mantienen vivo el amor.","Un hogar lleno de cariño. No dejen de agradecer y decirse cosas bonitas.","Un matrimonio armonioso, dos corazones al compás. Así duran los hogares.","¡Compañeros de vida y almas gemelas! Que siempre sean apoyo el uno del otro."]},
+it:{n:"Italiano",u:["Il <em>Calcolatore</em> d'Amore","Due nomi. Un numero. Zero scuse.","Il tuo nome","Nome del partner","Scrivi il tuo nome (qualsiasi lingua)","Scrivi il nome del partner","💞 Innamorati","💍 Sposati","Calcola la compatibilità ♥","Leggo le stelle…","Prova un'altra coppia","Armonia","Fiducia","Passione"],
+ t:["Non proprio…","Da lavorarci","Bella occasione","Bella coppia","Vero amore","Anime gemelle"],
+ l:["Stavolta i numeri non sono dalla vostra parte, ma il cuore non legge i numeri. Forse iniziate da amici.","C'è una piccola scintilla; con pazienza e comprensione diventa fiamma.","C'è un legame dolce. Un po' più di attenzione e la storia migliora.","Chimica vera tra voi! Continuate a ridere insieme.","Siete fatti l'uno per l'altra! Vi completate in modo raro.","Raro! Una storia d'amore completa. 💍"],
+ m:["I numeri preoccupano, ma gli anni insieme valgono di più. Parlatevi con sincerità e riparate.","La routine ha tolto un po' di calore. Una gita o una parola gentile lo riporta.","La vostra casa va bene. Le piccole sorprese tengono vivo l'amore.","Una casa piena d'affetto. Continuate a ringraziarvi e a dirvi parole dolci.","Un matrimonio armonioso, due cuori all'unisono. Così durano le famiglie.","Compagni di vita e anime gemelle! Siate sempre il sostegno l'uno dell'altra."]},
+pt:{n:"Português",u:["A <em>Calculadora</em> do Amor","Dois nomes. Um número. Zero desculpas.","Seu nome","Nome do parceiro","Digite seu nome (qualquer idioma)","Digite o nome do parceiro","💞 Namorados","💍 Casados","Calcular compatibilidade ♥","Lendo as estrelas…","Tentar outro casal","Harmonia","Confiança","Paixão"],
+ t:["Nem tanto…","Precisa de trabalho","Boa chance","Bela combinação","Amor verdadeiro","Almas gêmeas"],
+ l:["Desta vez os números não estão a seu favor, mas o coração não lê números. Talvez comecem como amigos.","Há uma faísca; com paciência e compreensão vira chama.","Há uma conexão doce. Um pouco mais de atenção e a história melhora.","Química de verdade entre vocês! Continuem rindo juntos.","Vocês foram feitos um para o outro! Se completam de um jeito raro.","Raríssimo! Uma história de amor completa. 💍"],
+ m:["Os números preocupam, mas os anos juntos valem mais. Conversem com sinceridade e reparem o que for preciso.","A rotina tirou um pouco do calor. Um passeio ou uma palavra gentil traz de volta.","O lar de vocês vai bem. Pequenas surpresas mantêm o amor vivo.","Um lar cheio de carinho. Continuem agradecendo e falando coisas bonitas.","Um casamento harmonioso, dois corações em sintonia. Assim os lares duram.","Companheiros de vida e almas gêmeas! Que sejam sempre apoio um do outro."]},
+ru:{n:"Русский",u:["<em>Калькулятор</em> любви","Два имени. Одно число. Без отговорок.","Твоё имя","Имя партнёра","Введи своё имя (на любом языке)","Введи имя партнёра","💞 Влюблённые","💍 Супруги","Рассчитать совместимость ♥","Читаем звёзды…","Другая пара","Гармония","Доверие","Страсть"],
+ t:["Не очень…","Нужна работа","Хороший шанс","Отличная пара","Настоящая любовь","Родственные души"],
+ l:["В этот раз цифры не на вашей стороне, но сердце цифр не читает. Может, начните с дружбы.","Есть искорка; с терпением и пониманием она станет пламенем.","Есть тёплая связь. Чуть больше внимания, и история станет лучше.","Между вами настоящая химия! Продолжайте смеяться вместе.","Вы созданы друг для друга! Вы редкостно дополняете друг друга.","Редчайший результат! Целая история любви. 💍"],
+ m:["Цифры тревожат, но годы вместе значат больше. Поговорите откровенно и наладьте всё.","Рутина забрала часть тепла. Прогулка или доброе слово вернёт его.","Дом у вас в порядке. Маленькие сюрпризы поддерживают любовь.","Дом, полный нежности. Не забывайте благодарить и говорить добрые слова.","Гармоничный брак, два сердца в унисон. Так и держатся семьи.","Спутники жизни и родственные души! Будьте всегда опорой друг другу."]},
+uk:{n:"Українська",u:["<em>Калькулятор</em> кохання","Два імені. Одне число. Жодних відмовок.","Твоє ім'я","Ім'я партнера","Введи своє ім'я (будь-якою мовою)","Введи ім'я партнера","💞 Закохані","💍 Подружжя","Розрахувати сумісність ♥","Читаємо зірки…","Інша пара","Гармонія","Довіра","Пристрасть"],
+ t:["Не дуже…","Треба попрацювати","Гарний шанс","Чудова пара","Справжнє кохання","Споріднені душі"],
+ l:["Цього разу цифри не на вашому боці, але серце цифр не читає. Може, почніть з дружби.","Є іскорка; з терпінням і розумінням вона стане полум'ям.","Є тепла нитка між вами. Трохи більше уваги, і історія стане кращою.","Між вами справжня хімія! Продовжуйте сміятися разом.","Ви створені одне для одного! Ви рідкісно доповнюєте одне одного.","Надзвичайно рідко! Ціла історія кохання. 💍"],
+ m:["Цифри турбують, але роки разом важать більше. Поговоріть відверто й налагодьте все.","Рутина забрала частину тепла. Прогулянка чи добре слово поверне його.","У вашому домі все добре. Маленькі сюрпризи підтримують кохання.","Дім, повний ніжності. Не забувайте дякувати й казати добрі слова.","Гармонійний шлюб, два серця в унісон. Так тримаються родини.","Супутники життя й споріднені душі! Будьте завжди опорою одне одному."]},
+pl:{n:"Polski",u:["<em>Kalkulator</em> miłości","Dwa imiona. Jedna liczba. Zero wymówek.","Twoje imię","Imię partnera","Wpisz swoje imię (w dowolnym języku)","Wpisz imię partnera","💞 Zakochani","💍 Małżeństwo","Oblicz zgodność ♥","Czytamy z gwiazd…","Spróbuj inną parę","Harmonia","Zaufanie","Namiętność"],
+ t:["Raczej nie…","Trzeba popracować","Dobra szansa","Piękna para","Prawdziwa miłość","Bratnie dusze"],
+ l:["Tym razem liczby nie sprzyjają, ale serce liczb nie czyta. Może zacznijcie od przyjaźni.","Jest iskierka; z cierpliwością i zrozumieniem stanie się płomieniem.","Jest miła więź. Trochę więcej uwagi i historia się poprawi.","Prawdziwa chemia między wami! Śmiejcie się razem dalej.","Jesteście dla siebie stworzeni! Uzupełniacie się w rzadki sposób.","Niezwykle rzadko! Kompletna historia miłosna. 💍"],
+ m:["Liczby martwią, ale wspólne lata znaczą więcej. Porozmawiajcie szczerze i naprawcie, co trzeba.","Rutyna zabrała trochę ciepła. Wyjście lub dobre słowo je przywróci.","Wasz dom dobrze się trzyma. Małe niespodzianki odświeżają miłość.","Dom pełen czułości. Nie przestawajcie dziękować i mówić miłych słów.","Harmonijne małżeństwo, dwa serca w zgodzie. Tak trwają domy.","Towarzysze życia i bratnie dusze! Bądźcie zawsze dla siebie oparciem."]},
+zh:{n:"中文",u:["<em>爱情</em>计算器","两个名字，一个数字，没有借口。","你的名字","对方的名字","输入你的名字（任何语言）","输入对方的名字","💞 恋人","💍 夫妻","计算契合度 ♥","正在解读星象…","换一对试试","默契","信任","激情"],
+ t:["不太合适…","需要经营","不错的机会","很般配","真爱","灵魂伴侣"],
+ l:["这次数字不站在你们这边，但心不看数字。也许先从朋友开始。","有一点火花，需要耐心和理解才能变成火焰。","你们之间有甜蜜的联系，多一点关心，故事会更美。","你们有真正的化学反应！继续一起欢笑吧。","你们天生一对！以难得的方式彼此成就。","极其罕见！一段完整的爱情故事。💍"],
+ m:["数字让人担心，但共同的岁月更重要。坦诚沟通，修复裂痕。","日常琐碎带走了一些温度。一次小旅行或一句暖话就能找回。","你们的家过得很好，小惊喜让爱常新。","充满温情的家。别忘了感谢与好话。","和谐的婚姻，两颗心合拍。家就是这样长久。","人生伴侣，灵魂伴侣！愿你们永远是彼此的依靠。"]},
+ja:{n:"日本語",u:["<em>ラブ</em>計算機","二つの名前。一つの数字。言い訳なし。","あなたの名前","パートナーの名前","名前を入力（どの言語でも）","パートナーの名前を入力","💞 恋人","💍 夫婦","相性を計算 ♥","星を読んでいます…","別のペアを試す","調和","信頼","情熱"],
+ t:["ちょっと違うかも…","努力が必要","良いチャンス","お似合い","真実の愛","ソウルメイト"],
+ l:["今回は数字が味方しませんが、心は数字を読みません。まずは友達から。","小さな火花があります。忍耐と理解で炎になります。","優しい絆があります。もう少し気にかければ、もっと素敵に。","本物の相性です！一緒に笑い続けてください。","お互いにぴったり！珍しいほど補い合っています。","とても珍しい結果！完全な愛の物語。💍"],
+ m:["数字は心配ですが、共に過ごした年月の方が大切。率直に話し合いましょう。","日常が温もりを少し奪いました。お出かけや優しい一言で取り戻せます。","家庭は順調。小さなサプライズが愛を新鮮に保ちます。","愛情あふれる家庭。感謝と優しい言葉を忘れずに。","調和のとれた結婚、心が響き合う二人。家庭はこうして続きます。","人生のパートナーでありソウルメイト！いつまでも支え合えますように。"]},
+ko:{n:"한국어",u:["<em>사랑</em> 계산기","이름 둘, 숫자 하나, 변명은 없음.","내 이름","상대방 이름","이름 입력 (모든 언어)","상대방 이름 입력","💞 연인","💍 부부","궁합 계산 ♥","별을 읽는 중…","다른 커플 해보기","조화","신뢰","열정"],
+ t:["글쎄요…","노력이 필요해요","좋은 기회","잘 어울려요","진정한 사랑","소울메이트"],
+ l:["이번엔 숫자가 편이 아니지만, 마음은 숫자를 읽지 않아요. 친구부터 시작해 보세요.","작은 불꽃이 있어요. 인내와 이해가 불꽃을 키웁니다.","달콤한 연결이 있어요. 조금만 더 신경 쓰면 더 좋아져요.","진짜 케미가 있어요! 계속 함께 웃으세요.","서로를 위한 사람! 드물게 서로를 채워줘요.","정말 드문 결과! 완전한 사랑 이야기. 💍"],
+ m:["숫자는 걱정스럽지만 함께한 세월이 더 소중해요. 솔직하게 대화해 보세요.","일상이 온기를 조금 앗아갔어요. 작은 외출이나 다정한 말이 되살려요.","가정이 잘 굴러가요. 작은 서프라이즈가 사랑을 신선하게 해요.","애정 가득한 가정. 고마움과 다정한 말을 잊지 마세요.","조화로운 결혼, 마음이 맞는 두 사람. 가정은 이렇게 오래갑니다.","인생의 동반자이자 소울메이트! 언제나 서로의 힘이 되길."]},
+hi:{n:"हिन्दी",u:["<em>लव</em> कैलकुलेटर","दो नाम। एक संख्या। कोई बहाना नहीं।","आपका नाम","साथी का नाम","अपना नाम लिखें (किसी भी भाषा में)","साथी का नाम लिखें","💞 प्रेमी","💍 विवाहित","अनुकूलता निकालें ♥","सितारे पढ़े जा रहे हैं…","दूसरी जोड़ी आज़माएँ","तालमेल","भरोसा","जुनून"],
+ t:["इतना नहीं…","मेहनत चाहिए","अच्छा मौका","बढ़िया जोड़ी","सच्चा प्यार","जीवनसाथी"],
+ l:["इस बार संख्याएँ साथ नहीं हैं, पर दिल संख्या नहीं पढ़ता। शायद दोस्ती से शुरू करें।","एक छोटी चिंगारी है; धैर्य और समझ से लौ बनेगी।","एक मीठा रिश्ता है। थोड़ा और ध्यान दें तो कहानी और सुंदर होगी।","आपके बीच सच्ची केमिस्ट्री है! साथ हँसते रहिए।","आप एक-दूसरे के लिए बने हैं! दुर्लभ तरीके से एक-दूसरे को पूरा करते हैं।","बहुत दुर्लभ! पूरी प्रेम कहानी। 💍"],
+ m:["संख्याएँ चिंता देती हैं, पर साथ बिताए साल ज़्यादा मायने रखते हैं। खुलकर बात करें।","रोज़मर्रा ने थोड़ी गर्मजोशी छीन ली। एक छोटी सैर या मीठा शब्द उसे लौटा देगा।","आपका घर अच्छा चल रहा है। छोटे सरप्राइज़ प्यार को ताज़ा रखते हैं।","स्नेह से भरा घर। धन्यवाद और मीठे बोल बनाए रखें।","सामंजस्य भरा विवाह, दो दिल एक ताल में। घर ऐसे ही टिकते हैं।","जीवनसाथी और आत्मीय! आप हमेशा एक-दूसरे का सहारा बने रहें।"]},
+ur:{n:"اردو",rtl:1,u:["<em>محبت</em> کیلکولیٹر","دو نام۔ ایک عدد۔ کوئی بہانہ نہیں۔","آپ کا نام","ساتھی کا نام","اپنا نام لکھیں (کسی بھی زبان میں)","ساتھی کا نام لکھیں","💞 محبت کرنے والے","💍 شادی شدہ","مطابقت معلوم کریں ♥","ستارے پڑھے جا رہے ہیں…","دوسری جوڑی آزمائیں","ہم آہنگی","اعتماد","جذبہ"],
+ t:["اتنا نہیں…","محنت درکار ہے","اچھا موقع","خوبصورت جوڑی","سچی محبت","روحانی ساتھی"],
+ l:["اس بار اعداد آپ کے حق میں نہیں، مگر دل اعداد نہیں پڑھتا۔ شاید دوستی سے شروع کریں۔","ایک ننھی چنگاری ہے؛ صبر اور سمجھ سے شعلہ بنے گی۔","ایک میٹھا رشتہ ہے۔ ذرا اور توجہ سے کہانی بہتر ہو گی۔","آپ کے درمیان سچی کیمسٹری ہے! ساتھ ہنستے رہیں۔","آپ ایک دوسرے کے لیے بنے ہیں! نایاب انداز میں ایک دوسرے کو مکمل کرتے ہیں۔","بہت نایاب! مکمل محبت کی کہانی۔ 💍"],
+ m:["اعداد پریشان کن ہیں، مگر ساتھ گزرے سال زیادہ اہم ہیں۔ کھل کر بات کریں۔","روزمرہ نے کچھ گرمجوشی چھین لی۔ ایک چھوٹی سیر یا میٹھا بول اسے لوٹا دے گا۔","آپ کا گھر اچھا چل رہا ہے۔ چھوٹے سرپرائز محبت کو تازہ رکھتے ہیں۔","محبت سے بھرا گھر۔ شکریہ اور میٹھے بول جاری رکھیں۔","ہم آہنگ شادی، دو دل ایک سُر میں۔ گھر ایسے ہی قائم رہتے ہیں۔","زندگی کے ساتھی اور روحانی ساتھی! اللہ آپ کو ہمیشہ ایک دوسرے کا سہارا رکھے۔"]},
+fa:{n:"فارسی",rtl:1,u:["ماشین‌حساب <em>عشق</em>","دو نام. یک عدد. بدون بهانه.","نام شما","نام همسر / شریک","نام خود را بنویسید (هر زبانی)","نام شریک را بنویسید","💞 عاشقان","💍 متأهل","محاسبهٔ سازگاری ♥","در حال خواندن ستاره‌ها…","زوج دیگری امتحان کن","هماهنگی","اعتماد","شور"],
+ t:["چندان نه…","نیاز به تلاش","شانس خوب","جفت زیبا","عشق واقعی","هم‌روح"],
+ l:["این بار اعداد با شما نیستند، اما دل عدد نمی‌خواند. شاید از دوستی شروع کنید.","جرقه‌ای کوچک هست؛ با صبر و درک شعله می‌شود.","پیوندی شیرین هست. کمی توجه بیشتر و داستان زیباتر می‌شود.","بین شما شیمی واقعی هست! با هم بخندید.","برای هم ساخته شده‌اید! به شکلی نادر مکمل هم هستید.","بسیار نادر! یک داستان عاشقانهٔ کامل. 💍"],
+ m:["اعداد نگران‌کننده‌اند اما سال‌های با هم بودن مهم‌تر است. صادقانه حرف بزنید.","روزمرگی کمی گرما را برده. یک گردش کوچک یا حرف مهربان آن را برمی‌گرداند.","خانهٔ شما خوب پیش می‌رود. شگفتی‌های کوچک عشق را تازه نگه می‌دارد.","خانه‌ای پر از محبت. قدردانی و حرف‌های خوب را فراموش نکنید.","ازدواجی هماهنگ، دو دل هم‌نوا. خانه‌ها این‌گونه پایدار می‌مانند.","همسفر زندگی و هم‌روح! همیشه تکیه‌گاه هم باشید."]},
+id:{n:"Indonesia",u:["Kalkulator <em>Cinta</em>","Dua nama. Satu angka. Tanpa alasan.","Namamu","Nama pasangan","Ketik namamu (bahasa apa saja)","Ketik nama pasangan","💞 Kekasih","💍 Menikah","Hitung kecocokan ♥","Membaca bintang…","Coba pasangan lain","Keharmonisan","Kepercayaan","Gairah"],
+ t:["Kurang cocok…","Perlu usaha","Peluang bagus","Serasi","Cinta sejati","Belahan jiwa"],
+ l:["Kali ini angka tak berpihak, tapi hati tak membaca angka. Mungkin mulai dari teman.","Ada percikan kecil; dengan sabar dan pengertian jadi api.","Ada ikatan manis. Sedikit lebih perhatian, kisahnya makin indah.","Ada kimia sungguhan di antara kalian! Teruslah tertawa bersama.","Kalian memang untuk satu sama lain! Saling melengkapi dengan cara langka.","Sangat langka! Kisah cinta yang utuh. 💍"],
+ m:["Angkanya mengkhawatirkan, tapi tahun-tahun bersama lebih berharga. Bicaralah jujur.","Rutinitas mengurangi kehangatan. Jalan-jalan kecil atau kata manis mengembalikannya.","Rumah tangga kalian berjalan baik. Kejutan kecil menjaga cinta tetap segar.","Rumah penuh kasih sayang. Terus berterima kasih dan berkata manis.","Pernikahan harmonis, dua hati seirama. Beginilah rumah tangga bertahan.","Pasangan hidup dan belahan jiwa! Semoga selalu saling menguatkan."]},
+el:{n:"Ελληνικά",u:["Ο <em>Υπολογιστής</em> Αγάπης","Δύο ονόματα. Ένας αριθμός. Καμία δικαιολογία.","Το όνομά σου","Όνομα συντρόφου","Γράψε το όνομά σου (σε οποιαδήποτε γλώσσα)","Γράψε το όνομα του συντρόφου","💞 Ερωτευμένοι","💍 Παντρεμένοι","Υπολογισμός συμβατότητας ♥","Διαβάζουμε τα άστρα…","Δοκίμασε άλλο ζευγάρι","Αρμονία","Εμπιστοσύνη","Πάθος"],
+ t:["Όχι ακριβώς…","Θέλει δουλειά","Καλή ευκαιρία","Ωραίο ταίρι","Αληθινή αγάπη","Δίδυμες ψυχές"],
+ l:["Αυτή τη φορά οι αριθμοί δεν είναι μαζί σας, αλλά η καρδιά δεν διαβάζει αριθμούς. Ίσως ξεκινήστε ως φίλοι.","Υπάρχει μια μικρή σπίθα· με υπομονή και κατανόηση γίνεται φλόγα.","Υπάρχει ένας γλυκός δεσμός. Λίγη ακόμα προσοχή και η ιστορία γίνεται πιο όμορφη.","Πραγματική χημεία μεταξύ σας! Συνεχίστε να γελάτε μαζί.","Είστε φτιαγμένοι ο ένας για τον άλλον! Συμπληρώνεστε με σπάνιο τρόπο.","Σπανιότατο! Μια ολοκληρωμένη ιστορία αγάπης. 💍"],
+ m:["Οι αριθμοί ανησυχούν, αλλά τα χρόνια μαζί μετράνε περισσότερο. Μιλήστε ειλικρινά.","Η ρουτίνα πήρε λίγη ζεστασιά. Μια έξοδος ή μια καλή κουβέντα τη φέρνει πίσω.","Το σπίτι σας πάει καλά. Οι μικρές εκπλήξεις κρατούν την αγάπη φρέσκια.","Ένα σπίτι γεμάτο στοργή. Συνεχίστε τα ευχαριστώ και τα καλά λόγια.","Ένας αρμονικός γάμος, δύο καρδιές στον ίδιο ρυθμό. Έτσι κρατούν τα σπίτια.","Σύντροφοι ζωής και δίδυμες ψυχές! Να είστε πάντα στήριγμα ο ένας του άλλου."]},
+sv:{n:"Svenska",u:["<em>Kärleks</em>kalkylatorn","Två namn. Ett tal. Inga ursäkter.","Ditt namn","Partnerns namn","Skriv ditt namn (valfritt språk)","Skriv partnerns namn","💞 Förälskade","💍 Gifta","Beräkna kompatibilitet ♥","Läser stjärnorna…","Prova ett annat par","Harmoni","Förtroende","Passion"],
+ t:["Inte riktigt…","Kräver arbete","Bra chans","Fin matchning","Sann kärlek","Själsfränder"],
+ l:["Siffrorna är inte på er sida den här gången, men hjärtan läser inga siffror. Börja kanske som vänner.","En liten gnista; tålamod och förståelse gör den till låga.","Det finns ett sött band. Lite mer uppmärksamhet och berättelsen blir bättre.","Äkta kemi mellan er! Fortsätt skratta tillsammans.","Ni hör ihop! Ni kompletterar varandra på ett sällsynt sätt.","Sällsynt! En komplett kärlekshistoria. 💍"],
+ m:["Siffrorna oroar, men åren tillsammans väger tyngre. Prata ärligt med varandra.","Vardagen har tagit lite värme. En utflykt eller ett vänligt ord ger tillbaka den.","Ert hem fungerar bra. Små överraskningar håller kärleken fräsch.","Ett hem fullt av ömhet. Fortsätt tacka varandra och säga fina ord.","Ett harmoniskt äktenskap, två hjärtan i takt. Så består hem.","Livspartner och själsfränder! Må ni alltid vara varandras stöd."]},
+ro:{n:"Română",u:["<em>Calculatorul</em> Iubirii","Două nume. Un număr. Zero scuze.","Numele tău","Numele partenerului","Scrie-ți numele (în orice limbă)","Scrie numele partenerului","💞 Îndrăgostiți","💍 Căsătoriți","Calculează compatibilitatea ♥","Citim stelele…","Încearcă alt cuplu","Armonie","Încredere","Pasiune"],
+ t:["Nu prea…","Necesită efort","Șansă bună","Potrivire frumoasă","Iubire adevărată","Suflete pereche"],
+ l:["De data asta cifrele nu sunt de partea voastră, dar inima nu citește cifre. Poate începeți ca prieteni.","E o scânteie mică; cu răbdare și înțelegere devine flacără.","Există o legătură dulce. Puțină atenție în plus și povestea se îmbunătățește.","Chimie adevărată între voi! Continuați să râdeți împreună.","Sunteți făcuți unul pentru altul! Vă completați într-un mod rar.","Foarte rar! O poveste de dragoste completă. 💍"],
+ m:["Cifrele îngrijorează, dar anii împreună contează mai mult. Vorbiți sincer.","Rutina a luat din căldură. O ieșire sau un cuvânt bun o readuce.","Căminul vostru merge bine. Surprizele mici țin iubirea vie.","Un cămin plin de afecțiune. Continuați să mulțumiți și să vă spuneți vorbe bune.","O căsnicie armonioasă, două inimi în ritm. Așa durează căminele.","Parteneri de viață și suflete pereche! Fiți mereu sprijin unul altuia."]},
+bn:{n:"বাংলা",u:["<em>ভালোবাসা</em> ক্যালকুলেটর","দুটি নাম। একটি সংখ্যা। কোনো অজুহাত নয়।","আপনার নাম","সঙ্গীর নাম","আপনার নাম লিখুন (যেকোনো ভাষায়)","সঙ্গীর নাম লিখুন","💞 প্রেমিক-প্রেমিকা","💍 বিবাহিত","মিল হিসাব করুন ♥","তারা পড়া হচ্ছে…","অন্য জুটি চেষ্টা করুন","সামঞ্জস্য","বিশ্বাস","আবেগ"],
+ t:["তেমন নয়…","চেষ্টা দরকার","ভালো সুযোগ","সুন্দর মিল","সত্যিকারের ভালোবাসা","আত্মার সঙ্গী"],
+ l:["এবার সংখ্যা আপনাদের পক্ষে নয়, কিন্তু হৃদয় সংখ্যা পড়ে না। হয়তো বন্ধুত্ব দিয়ে শুরু করুন।","ছোট্ট একটি স্ফুলিঙ্গ আছে; ধৈর্য ও বোঝাপড়ায় তা শিখা হবে।","একটি মিষ্টি বন্ধন আছে। আর একটু মনোযোগে গল্পটা আরও সুন্দর হবে।","আপনাদের মধ্যে সত্যিকারের রসায়ন আছে! একসাথে হাসতে থাকুন।","আপনারা একে অপরের জন্য! বিরল ভাবে একে অপরকে পূর্ণ করেন।","অত্যন্ত বিরল! সম্পূর্ণ এক প্রেমের গল্প। 💍"],
+ m:["সংখ্যা চিন্তার, কিন্তু একসাথে কাটানো বছরগুলো বেশি মূল্যবান। খোলাখুলি কথা বলুন।","একঘেয়েমি কিছু উষ্ণতা কেড়েছে। ছোট বেড়ানো বা মিষ্টি কথা তা ফিরিয়ে আনবে।","আপনাদের সংসার ভালো চলছে। ছোট চমক ভালোবাসাকে তাজা রাখে।","স্নেহে ভরা সংসার। ধন্যবাদ ও মিষ্টি কথা বলতে থাকুন।","সুরেলা দাম্পত্য, দুটি হৃদয় এক তালে। সংসার এভাবেই টেকে।","জীবনসঙ্গী ও আত্মার সঙ্গী! সবসময় একে অপরের ভরসা হয়ে থাকুন।"]},
+vi:{n:"Tiếng Việt",u:["Máy tính <em>Tình yêu</em>","Hai cái tên. Một con số. Không viện cớ.","Tên của bạn","Tên người ấy","Nhập tên bạn (mọi ngôn ngữ)","Nhập tên người ấy","💞 Người yêu","💍 Vợ chồng","Tính độ hợp ♥","Đang đọc các vì sao…","Thử cặp khác","Hòa hợp","Tin tưởng","Đam mê"],
+ t:["Chưa hợp lắm…","Cần cố gắng","Cơ hội tốt","Rất xứng đôi","Tình yêu thật","Tri kỷ"],
+ l:["Lần này con số không về phía bạn, nhưng trái tim không đọc số. Có thể bắt đầu từ bạn bè.","Có một tia lửa nhỏ; kiên nhẫn và thấu hiểu sẽ thành ngọn lửa.","Có sợi dây ngọt ngào. Quan tâm thêm chút nữa, câu chuyện sẽ đẹp hơn.","Hai bạn có sự ăn ý thật sự! Hãy cứ cười cùng nhau.","Hai bạn sinh ra để dành cho nhau! Bổ sung cho nhau thật hiếm có.","Cực hiếm! Một chuyện tình trọn vẹn. 💍"],
+ m:["Con số đáng lo, nhưng những năm tháng bên nhau quý hơn. Hãy nói chuyện thẳng thắn.","Thói quen đã lấy đi chút ấm áp. Một chuyến đi nhỏ hay lời ngọt ngào sẽ mang nó về.","Tổ ấm của bạn êm đẹp. Bất ngờ nhỏ giữ tình yêu luôn tươi mới.","Một tổ ấm đầy yêu thương. Đừng quên cảm ơn và nói lời tử tế.","Hôn nhân hòa hợp, hai trái tim cùng nhịp. Tổ ấm bền lâu là thế.","Bạn đời và tri kỷ! Mong luôn là chỗ dựa của nhau."]},
+th:{n:"ไทย",u:["เครื่องคำนวณ<em>ความรัก</em>","สองชื่อ หนึ่งตัวเลข ไม่มีข้ออ้าง","ชื่อของคุณ","ชื่อคนรัก","พิมพ์ชื่อคุณ (ภาษาใดก็ได้)","พิมพ์ชื่อคนรัก","💞 คู่รัก","💍 คู่สมรส","คำนวณความเข้ากัน ♥","กำลังอ่านดวงดาว…","ลองคู่อื่น","ความกลมกลืน","ความไว้ใจ","ความหลงใหล"],
+ t:["ยังไม่ใช่…","ต้องพยายาม","โอกาสดี","เข้ากันดี","รักแท้","เนื้อคู่"],
+ l:["ครั้งนี้ตัวเลขไม่เข้าข้าง แต่หัวใจไม่อ่านตัวเลข ลองเริ่มจากเพื่อนก่อน","มีประกายเล็กๆ ความอดทนและความเข้าใจจะทำให้เป็นเปลวไฟ","มีความผูกพันที่หวาน ใส่ใจอีกนิด เรื่องราวจะดีขึ้น","เคมีเข้ากันจริงๆ! หัวเราะด้วยกันต่อไปนะ","คุณสองคนเกิดมาเพื่อกัน! เติมเต็มกันอย่างหาได้ยาก","หาได้ยากมาก! เรื่องรักที่สมบูรณ์ 💍"],
+ m:["ตัวเลขน่ากังวล แต่ปีที่อยู่ด้วยกันมีค่ากว่า คุยกันตรงๆ นะ","กิจวัตรทำให้ความอบอุ่นลดลง ทริปเล็กๆ หรือคำหวานช่วยคืนมาได้","บ้านของคุณไปได้ดี เซอร์ไพรส์เล็กๆ ทำให้รักสดใหม่","บ้านที่เต็มไปด้วยความรัก ขอบคุณและพูดดีๆ ต่อกันเสมอ","ชีวิตคู่ที่กลมกลืน สองหัวใจเป็นจังหวะเดียวกัน บ้านจึงยั่งยืน","คู่ชีวิตและเนื้อคู่! ขอให้เป็นที่พึ่งของกันตลอดไป"]},
+kmr:{n:"Kurdî (Kurmancî)",u:["","Du nav. Yek hejmar. Bê behane.","Navê te","Navê hevjîn","Navê xwe binivîse (bi her zimanî)","Navê hevjîn binivîse","💞 Evîndar","💍 Zewicî","Lihevhatinê bijmêre ♥","Stêrk têne xwendin…","Cotek din biceribîne","Hevahengî","Pêbawerî","Coş"],
+ t:["Ne weke dihat…","Hewceyî keda wê ye","Şansek xweş","Cotek bedew","Evîna rastîn","Hevrûh"],
+ l:["Vê carê hejmar ne bi aliyê we ne, lê dil hejmaran naxwîne. Belkî ji hevaltiyê dest pê bikin.","Çirûskek biçûk heye; bi sebir û têgihiştinê dibe agir.","Girêdanek şîrîn heye. Piçekî din bal, çîrok xweştir dibe.","Di navbera we de kîmyayek rastîn heye! Bi hev re bikenin.","Hûn ji bo hev hatine afirandin! Hûn bi awayekî kêm hev temam dikin.","Pir kêm! Çîrokeke evînê ya temam. 💍"],
+ m:["Hejmar xemgîn in, lê salên bi hev re girîngtir in. Bi rastî bi hev re biaxivin.","Rojane piçek germî birin. Gerek an gotinek xweş wê vegerîne.","Mala we baş diçe. Surprîzên biçûk evînê taze dihêlin.","Malek tijî hezkirin. Spasdarî û gotinên xweş bidomînin.","Zewaceke bi ahenga, du dil bi yek rîtmê. Mal wiha dimînin.","Hevjînên jiyanê û hevrûh! Her tim piştgirê hev bin."]},
+ckb:{n:"کوردی (سۆرانی)",rtl:1,u:["","دوو ناو. یەک ژمارە. بێ بیانوو.","ناوی تۆ","ناوی هاوبەش","ناوەکەت بنووسە (بە هەر زمانێک)","ناوی هاوبەش بنووسە","💞 دلداران","💍 هاوسەرگیری","گونجان بژمێرە ♥","ئەستێرەکان دەخوێنرێنەوە…","جووتێکی تر تاقی بکەرەوە","هاوئاهەنگی","متمانە","پەرۆشی"],
+ t:["نەک ئەوەندە…","پێویستی بە هەوڵ هەیە","هەلێکی باش","جووتێکی جوان","خۆشەویستی ڕاستەقینە","ڕۆحی هاوبەش"],
+ l:["ئەم جارە ژمارەکان لەگەڵتان نین، بەڵام دڵ ژمارە ناخوێنێتەوە. لەوانەیە لە هاوڕێیەتییەوە دەست پێ بکەن.","بریسکەیەکی بچووک هەیە؛ بە سەبر و تێگەیشتن دەبێتە ئاگر.","پەیوەندییەکی شیرین هەیە. کەمێک زیاتر گرنگی بدەن، چیرۆکەکە جوانتر دەبێت.","کیمیایەکی ڕاستەقینە لە نێوانتاندا هەیە! پێکەوە پێبکەنن.","ئێوە بۆ یەکتری دروستکراون! بە شێوەیەکی دەگمەن یەکتر تەواو دەکەن.","زۆر دەگمەن! چیرۆکێکی خۆشەویستی تەواو. 💍"],
+ m:["ژمارەکان نیگەران‌کەرن، بەڵام ساڵانی پێکەوە بوون گرنگترن. بە ڕاستگۆیی قسە بکەن.","ڕۆتین کەمێک گەرمی بردووە. گەشتێکی بچووک یان وشەیەکی خۆش دەیگەڕێنێتەوە.","ماڵەکەتان باش دەڕوات. سەرسوڕهێنەری بچووک خۆشەویستی تازە دەهێڵێتەوە.","ماڵێکی پڕ لە سۆز. سوپاسگوزاری و قسەی خۆش بەردەوام بن.","هاوسەرگیرییەکی هاوئاهەنگ، دوو دڵ بە یەک ڕیتم. ماڵ بەم شێوەیە دەمێنێتەوە.","هاوسەری ژیان و ڕۆحی هاوبەش! هەمیشە پشتیوانی یەکتر بن."]},
+prs:{n:"دری (افغانستان)",rtl:1,u:["","دو نام. یک عدد. بدون بهانه.","نام شما","نام شریک","نام خود را بنویسید (به هر زبان)","نام شریک را بنویسید","💞 عاشقان","💍 متأهل","محاسبهٔ سازگاری ♥","ستاره‌ها خوانده می‌شوند…","جوره دیگر را امتحان کنید","هماهنگی","اعتماد","شور"],
+ t:["چندان نه…","نیاز به تلاش","شانس خوب","جوره زیبا","عشق واقعی","هم‌روح"],
+ l:["این بار اعداد با شما نیستند، اما دل عدد نمی‌خواند. شاید از دوستی شروع کنید.","جرقهٔ کوچکی هست؛ با صبر و درک شعله می‌شود.","پیوند شیرینی هست. کمی توجه بیشتر و قصه زیباتر می‌شود.","بین شما کیمیای واقعی هست! با هم بخندید.","برای هم ساخته شده‌اید! به شکل نادری مکمل هم هستید.","بسیار نادر! یک قصهٔ عشقی کامل. 💍"],
+ m:["اعداد نگران‌کننده‌اند اما سال‌های با هم بودن مهم‌تر است. صادقانه صحبت کنید.","روزمرگی کمی گرمی را برده. یک گشت‌وگذار کوچک یا حرف نیک آن را برمی‌گرداند.","خانهٔ شما خوب پیش می‌رود. سورپرایزهای کوچک عشق را تازه نگه می‌دارد.","خانه‌ای پر از محبت. قدردانی و حرف‌های خوب را فراموش نکنید.","ازدواجی هماهنگ، دو دل هم‌نوا. خانه‌ها همین‌طور پایدار می‌مانند.","همسفر زندگی و هم‌روح! همیشه تکیه‌گاه هم باشید."]},
+ps:{n:"پښتو",rtl:1,u:["","دوه نومونه. یو شمېره. هیڅ پلمه نشته.","ستاسو نوم","د ملګري نوم","خپل نوم ولیکئ (په هره ژبه)","د ملګري نوم ولیکئ","💞 مینه‌وال","💍 واده‌شوي","همغږي حساب کړئ ♥","ستورې لوستل کېږي…","بله جوړه وازمویئ","همغږي","باور","هیجان"],
+ t:["دومره نه…","هڅې ته اړتیا لري","ښه چانس","ښکلې جوړه","ریښتینې مینه","روحي ملګری"],
+ l:["دا ځل شمېرې ستاسو په خوا کې نه دي، خو زړه شمېرې نه لولي. شاید له ملګرتیا پیل کړئ.","یوه کوچنۍ بڅرکه شته؛ په صبر او پوهې به لمبه شي.","یو خوږ تړاو شته. لږ نوره پاملرنه، کیسه به ښه شي.","ستاسو ترمنځ ریښتینې کیمیا ده! یو ځای وخندئ.","تاسو د یو بل لپاره جوړ شوي یاست! په نادره بڼه یو بل بشپړوئ.","ډېر نادر! بشپړه مینه‌ناکه کیسه. 💍"],
+ m:["شمېرې اندېښمنوي، خو په ګډه تېر کلونه مهم دي. په صداقت خبرې وکړئ.","ورځنی بهیر لږ تودوخه وړې. کوچنی سفر یا ښه خبره یې بیرته راولي.","ستاسو کور ښه روان دی. کوچني حیرانوونکي مینه تازه ساتي.","د مینې ډک کور. مننه او ښې خبرې دوام ورکړئ.","همغږی واده، دوه زړونه په یو تال. کورونه همداسې پاتې کېږي.","د ژوند ملګري او روحي ملګري! تل د یو بل ملاتړ اوسئ."]},
+ary:{n:"الدارجة المغربية",rtl:1,u:["","جوج سماوات. نمرة وحدة. بلا عذر.","سميتك","سمية الشريك","كتب سميتك (بأي لغة)","كتب سمية الشريك","💞 عشاق","💍 متزوجين","حسب التوافق ♥","كنقراو النجوم…","جرب جوج آخرين","الانسجام","الثقة","الحماس"],
+ t:["ماشي هاكاك…","خاصها خدمة","فرصة زوينة","توافق زوين","حب حقيقي","توأم الروح"],
+ l:["هاد المرة النمر ماشي معاكم، ولكن القلب ما كيقراش النمر. جربو تبداو كصحاب.","كاينة شرارة صغيرة، بالصبر والتفاهم تولي نار.","كاين تفاهم زوين بيناتكم، شوية ديال الاهتمام وتولي الحكاية احسن.","كاينة كيمياء بيناتكم! بقاو تضحكو مع بعضياتكم.","نتوما لبعضياتكم بصح! كل واحد كيكمل الآخر.","نتيجة نادرة! قصة حب كاملة. 💍"],
+ m:["النتيجة كتقلق، ولكن العشرة كتهز. قعدو وهضرو بصراحة.","الروتين خد شوية د الدفا. خرجة صغيرة ولا كلمة زوينة كترجعو.","الدار ديالكم ماشية مزيان. المفاجآت الصغيرة كتجدد الحب.","دار عامرة بالمودة. ديما قولو شكرا وهضرو بالزوين.","زواج متناغم، جوج قلوب بنفس الإيقاع. هاكا كتدوم الديار.","رفيق الدرب وتوأم الروح! الله يجمعكم ديما على خير."]},
+fy:{n:"Frysk",u:["","Twa nammen. Ien getal. Gjin útfluchten.","Dyn namme","Namme fan dyn partner","Typ dyn namme (yn elke taal)","Typ de namme fan dyn partner","💞 Leafhawwers","💍 Troud","Berekkenje de oerienkomst ♥","De stjerren wurde lêzen…","Besykje in oar pear","Harmony","Fertrouwen","Passy"],
+ t:["Net echt…","Der moat oan wurke wurde","In moaie kâns","In moai pear","Wiere leafde","Sielsfreonen"],
+ l:["De sifers binne no net foar jimme, mar hertten lêze gjin sifers. Begjin miskien as freonen.","Der is in lyts fonkje; mei geduld en begryp wurdt it in flam.","Der is in swiete bân. In bytsje mear omtinken en it ferhaal wurdt moaier.","Echte skiekunde tusken jimme! Bliuw tegearre laitsje.","Jimme hearre by inoar! Jimme folje inoar oan op in seldsume wize.","Seldsum! In folslein leafdesferhaal. 💍"],
+ m:["De sifers jouwe soargen, mar jimme jierren tegearre weagje swierder. Praat earlik mei inoar.","De routine hat wat waarmte nommen. In útstapke of in leaf wurd bringt it werom.","Jim hûs rint goed. Lytse ferrassings hâlde de leafde farsk.","In hûs fol tagedienens. Bliuw tankber en sis leave wurden.","In harmonieus houlik, twa herten yn de maat. Sa bliuwe huzen sterk.","Libbenspartner en sielsfreon! Meie jimme altyd inoars stipe wêze."]},
+pap:{n:"Papiamento",u:["","Dos nòmber. Un número. Ningun ekskuse.","Bo nòmber","Nòmber di bo pareha","Tipia bo nòmber (den kualkier idioma)","Tipia nòmber di bo pareha","💞 Enamorado","💍 Kasá","Kalkulá kompatibilidat ♥","Lesando e strea…","Purba un otro pareha","Armonia","Konfiansa","Pasion"],
+ t:["No realmente…","Mester trabou","Bon chèns","Bon kombinashon","Amor berdadero","Alma gemelo"],
+ l:["E biaha aki e número no ta di bo banda, ma kurason no ta lesa número. Kisas kuminsá komo amigu.","Tin un chispa chikitu; ku pasenshi i komprendementu e ta bira flama.","Tin un konekshon dushi. Un poko mas atenshon i e storia ta bira mas bunita.","Tin kímika real entre boso! Sigui kue hunto.","Boso ta pa otro! Boso ta kompletá otro di un manera rar.","Rar! Un storia di amor kompleto. 💍"],
+ m:["E números ta preokupá, ma e añanan huntu ta pesa mas. Papia ku sinseridat.","Rutina a kita algun kalor. Un salida chikitu of un palabra bon ta trese'e bèk.","Boso kas ta kana bon. Sorpresa chikitu ta mantené amor fresku.","Un kas yen di kariño. Sigui bisa danki i palabra bon.","Un matrimonio armonioso, dos kurason na kompas. Asina kas ta dura.","Kompañero di bida i alma gemelo! Semper sigui ta sosten pa otro."]},
+so:{n:"Soomaali",u:["","Laba magac. Hal lambar. Cudur daar ma jiro.","Magacaaga","Magaca lammaanahaaga","Qor magacaaga (luqad kasta)","Qor magaca lammaanahaaga","💞 Jaceylyaal","💍 Guursaday","Xisaabi isku-habboonaanta ♥","Xiddigaha waa la akhrinayaa…","Tijaabi labo kale","Is-afgarad","Kalsooni","Xamaasad"],
+ t:["Aad uma habboona…","Waxay u baahan tahay shaqo","Fursad fiican","Isku-xirnaan qurux badan","Jaceyl dhab ah","Nafta lammaanaha"],
+ l:["Markan tirooyinku dhinacaaga ma joogaan, laakiin qalbigu tirooyin ma akhriyo. Laga yaabee inaad saaxiibo ka bilowdaan.","Dhalaal yar ayaa jira; samir iyo faham waxay u rogayaan nal.","Xiriir macaan ayaa jira. Feejignaan yar oo dheeraad ah, sheekadu way fiicnaanaysaa.","Kiimiko dhab ah ayaa dhexdiinna ah! Isla qosla.","Waxaad u abuuran tihiin midba midka kale! Si dhif ah ayaad isku dhammaystirtaan.","Aad u dhif! Sheeko jaceyl oo dhammaystiran. 💍"],
+ m:["Tirooyinku way welwelinayaan, laakiin sannadaha aad wada joogtaan ayaa ka weyn. Si daacad ah u hadla.","Joogtaynta maalinlaha ah waxay qaadday xoogaa kulayl. Dalxiis yar ama erey wanaagsan ayaa soo celinaya.","Gurigiinnu si fiican ayuu u socdaa. Yaabab yar yar ayaa jaceylka cusbaysiiya.","Guri jacayl iyo naxariis ka buuxo. Ku sii wada mahadnaq iyo hadallo wanaagsan.","Guur is-waafaqsan, laba qalbi hal xiriir ku jira. Sidaas ayay guryuhu u sii jiraan.","Qof nolosha la wadaaga iyo nafta lammaanaha! Mar walba is-taageera."]},
+bg:{n:"Български",u:["","Две имена. Едно число. Без оправдания.","Твоето име","Име на партньора","Въведи името си (на всеки език)","Въведи името на партньора","💞 Влюбени","💍 Женени","Изчисли съвместимостта ♥","Четем звездите…","Опитай друга двойка","Хармония","Доверие","Страст"],
+ t:["Не съвсем…","Иска работа","Добър шанс","Хубава двойка","Истинска любов","Сродни души"],
+ l:["Този път числата не са на ваша страна, но сърцето не чете числа. Може би започнете като приятели.","Има малка искра; с търпение и разбиране става пламък.","Има сладка връзка. Малко повече внимание и историята става по-хубава.","Истинска химия между вас! Продължавайте да се смеете заедно.","Създадени сте един за друг! Допълвате се по рядък начин.","Много рядко! Цяла любовна история. 💍"],
+ m:["Числата тревожат, но годините заедно значат повече. Поговорете откровено.","Рутината отне малко топлина. Излет или добра дума я връща.","Домът ви върви добре. Малките изненади държат любовта свежа.","Дом, пълен с нежност. Не спирайте да благодарите и да си говорите мили думи.","Хармоничен брак, две сърца в такт. Така траят домовете.","Спътници в живота и сродни души! Бъдете винаги опора един за друг."]}
+
+  };
+
+  var type='lovers', cur='ar', last=null;
+  function pk(x,n){return Array.isArray(x)?x[n%x.length]:x}
+  function tierIdx(score){return score<20?0:score<40?1:score<60?2:score<80?3:score<92?4:5}
+  function applyLang(code,auto){
+    var L=LANGS[code]||LANGS.en; cur=code;
+    var h=document.documentElement; h.lang=code; h.dir=L.rtl?'rtl':'ltr';
+    var u=L.u;
+    var tw=TW[code]||TW.en; $('tt').innerHTML=tw[0].replace('{h}',badge(tw[1])); $('lcur').textContent=L.n; $('sb').textContent=u[1];
+    $('l1').textContent=u[2]; $('l2').textContent=u[3];
+    $('a').placeholder=u[4]; $('b').placeholder=u[5];
+    $('c1').textContent=u[6]; $('c2').textContent=u[7];
+    $('go').textContent=u[8];
+    if(!last||!last.done)$('state').textContent=u[9];
+    $('again').textContent=u[10];
+    $('k1').textContent=u[11]; $('k2').textContent=u[12]; $('k3').textContent=u[13];
+    document.title=tw[0].replace('{h}',tw[1]);
+    if(last&&last.done)renderText();
+    if(!auto){try{localStorage.setItem('lc_lang',code)}catch(e){}}
+  }
+  function renderText(){
+    var L=LANGS[cur], i=last.tier, n=type==='married'?1:0;
+    var lab=L.t[i]; if(Array.isArray(lab))lab=lab[n];
+    var arr=(n?L.m:L.l)[i];
+    $('lbl').textContent=lab;
+    $('msg').textContent=pk(arr,last.pick);
+  }
+  var TW={
+ar:["حاسبة {h}","حب"],tr:["{h} Hesaplayıcı","Aşk"],kmr:["Hesabkera {h}","Evînê"],ckb:["ژمێرەری {h}","خۆشەویستی"],fa:["ماشین‌حساب {h}","عشق"],prs:["ماشین حساب {h}","عشق"],ps:["د {h} کیلکولیټر","مینې"],nl:["De {h} Calculator","Liefde"],en:["The {h} Calculator","Love"],
+ary:["حاسبة {h}","الحب"],fy:["{h}-rekkenmasine","Leafde"],pap:["Kalkulador di {h}","Amor"],so:["Xisaabiyaha {h}","Jacayl"],bg:["Калкулатор на {h}","Любовта"],
+de:["Der {h}-Rechner","Liebe"],fr:["Le Calculateur d'{h}","Amour"],es:["La Calculadora del {h}","Amor"],it:["Il Calcolatore d'{h}","Amore"],pt:["A Calculadora do {h}","Amor"],ru:["Калькулятор {h}","Любви"],uk:["Калькулятор {h}","Кохання"],pl:["Kalkulator {h}","Miłości"],ro:["Calculatorul {h}","Iubirii"],el:["Ο Υπολογιστής {h}","Αγάπης"],sv:["{h}-kalkylatorn","Kärlek"],id:["Kalkulator {h}","Cinta"],
+zh:["{h}计算器","爱情"],ja:["{h}計算機","ラブ"],ko:["{h} 계산기","사랑"],hi:["{h} कैलकुलेटर","प्यार"],ur:["{h} کیلکولیٹر","محبت"],bn:["{h} ক্যালকুলেটর","ভালোবাসা"],vi:["Máy tính {h}","Yêu"],th:["เครื่องคำนวณ{h}","รัก"]};
+  var SEARCH={ar:"arabic العربية عربي",tr:"turkish türkçe تركي تركية",kmr:"kurdish kurmanji kurdi kurdî كردي كردية كورمانجي",ckb:"kurdish sorani central كردي سوراني كردية",fa:"persian farsi iranian iran فارسي ايراني فارسية",prs:"dari afghan persian دري دارى افغاني",ps:"pashto afghan pashtu پشتو بشتو افغاني",nl:"dutch nederlands هولندي هولندية",en:"english انجليزي انكليزي",ary:"moroccan darija maghrebi مغربي دارجة مغرب",fy:"frisian frysk فريزي",pap:"papiamento بابيامينتو كوراساو",so:"somali af-soomaali صومالي",bg:"bulgarian bulgaria بلغاري",de:"german deutsch ألماني الماني",fr:"french francais français فرنسي",es:"spanish espanol español إسباني اسباني",it:"italian italiano إيطالي ايطالي",pt:"portuguese portugues português برتغالي",ru:"russian روسي",uk:"ukrainian أوكراني اوكراني",pl:"polish polski بولندي",ro:"romanian română روماني",el:"greek ελληνικά يوناني",sv:"swedish svenska سويدي",id:"indonesian bahasa اندونيسي",zh:"chinese mandarin صيني",ja:"japanese ياباني",ko:"korean كوري",hi:"hindi هندي",ur:"urdu اردو باكستاني",bn:"bengali bangla بنغالي",vi:"vietnamese فيتنامي",th:"thai تايلندي"};
+  var ORDER=["ar","tr","kmr","ckb","fa","prs","ps","nl","en","ary","fy","pap","so","bg","de","fr","es","it","pt","ru","uk","pl","ro","el","sv","id","zh","ja","ko","hi","ur","bn","vi","th"];
+  Object.keys(LANGS).forEach(function(k){if(ORDER.indexOf(k)<0)ORDER.push(k)});
+
+  function badge(w){
+    var len=Array.from(w).length;
+    var fs=Math.max(10,Math.min(28,58/(len*0.6+0.3)));
+    var wd=len<=3?1.9:len<=5?2.2:len<=7?2.5:2.9;
+    return '<svg class="hb" viewBox="0 0 100 92" style="width:'+wd+'em" role="img" aria-label="'+w+'"><defs><linearGradient id="hbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b94"/><stop offset="1" stop-color="#d4103f"/></linearGradient></defs><path d="M50 88C20 64 4 48 4 28 4 14 15 4 28 4c9 0 17 5 22 13C55 9 63 4 72 4c13 0 24 10 24 24 0 20-16 36-46 60z" fill="url(#hbg)"/><path d="M22 17c-8 3-12 9-12 17" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="3" stroke-linecap="round"/><text x="50" y="40" text-anchor="middle" dominant-baseline="central" font-size="'+fs+'" fill="#fff" font-weight="700" font-family="Tajawal,sans-serif">'+w+'</text></svg>';
+  }
+  function norm(x){return x.toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')}
+  function detect(){
+    var ls=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||'en'];
+    for(var i=0;i<ls.length;i++){
+      var c=String(ls[i]||'').toLowerCase(), b=c.split('-')[0], m=null;
+      if(c==='fa-af'||b==='prs')m='prs';
+      else if(b==='ku'||b==='kmr')m='kmr';
+      else if(b==='ckb')m='ckb';
+      else if(c==='ar-ma')m='ary';
+      else if(LANGS[b])m=b;
+      if(m&&LANGS[m])return m;
+    }
+    return 'en';
+  }
+  var box=$('langbox'),btn=$('lbtn'),panel=$('lpanel'),q=$('lq'),sb=$('lsb'),list=$('llist');
+  function buildList(f){
+    list.innerHTML='';var n=0;f=norm(f||'').trim();
+    ORDER.forEach(function(k){
+      var hay=norm(LANGS[k].n+' '+(SEARCH[k]||'')+' '+k);
+      if(f&&hay.indexOf(f)<0)return;
+      var li=document.createElement('li'),b=document.createElement('button');
+      b.type='button';b.textContent=LANGS[k].n;b.dataset.k=k;b.setAttribute('role','option');
+      b.setAttribute('dir',LANGS[k].rtl?'rtl':'ltr');
+      if(k===cur)b.className='sel';
+      b.addEventListener('click',function(){applyLang(k);closeP()});
+      li.appendChild(b);list.appendChild(li);n++;
+    });
+    if(!n){var li=document.createElement('li');li.className='none';li.textContent='—';list.appendChild(li)}
+  }
+  function openP(){panel.hidden=false;btn.setAttribute('aria-expanded','true');q.hidden=true;sb.hidden=false;q.value='';buildList('')}
+  function closeP(){panel.hidden=true;btn.setAttribute('aria-expanded','false')}
+  btn.addEventListener('click',function(e){e.stopPropagation();panel.hidden?openP():closeP()});
+  sb.addEventListener('click',function(){sb.hidden=true;q.hidden=false;q.focus()});
+  q.addEventListener('input',function(){buildList(q.value)});
+  q.addEventListener('keydown',function(e){if(e.key==='Enter'){var f=list.querySelector('button');if(f)f.click()}});
+  document.addEventListener('click',function(e){if(!box.contains(e.target))closeP()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeP()});
+  (function(){
+    var start=null;
+    try{var sv=localStorage.getItem('lc_lang');if(sv&&LANGS[sv])start=sv}catch(e){}
+    applyLang(start||detect(),true);
+  })();
+
+  var raf;
+  function show(id){document.querySelectorAll('.view').forEach(function(v){v.classList.remove('on')});$(id).classList.add('on')}
+
+  function run(){
+    var a=$('a').value.trim(), b=$('b').value.trim();
+    if(!clean(a)||!clean(b)){
+      var c=document.querySelector('.card');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');
+      (!clean(a)?$('a'):$('b')).focus();return;
+    }
+    var r=calc(a,b);
+    $('na').textContent=a;$('nb').textContent=b;
+    $('num').textContent='0';$('state').textContent=LANGS[cur].u[9];last={done:false};
+    $('res').classList.remove('on');['b1','b2','b3'].forEach(function(i){$(i).style.width='0'});
+    $('hw').classList.remove('beat');
+    $('liq').setAttribute('transform','translate(0 95)');
+    show('v2');
+    var dur=2800, start=null;
+    cancelAnimationFrame(raf);
+    function step(ts){
+      if(!start)start=ts;
+      var p=Math.min(1,(ts-start)/dur), e=1-Math.pow(1-p,3), v=r.score*e;
+      $('num').textContent=Math.round(v);
+      // القلب يمتلئ: من y=95 (فارغ) إلى y=-5 (ممتلئ)
+      var y=95-(v/100)*(95-0);
+      $('liq').setAttribute('transform','translate(0 '+y.toFixed(1)+')');
+      if(p<1){raf=requestAnimationFrame(step)}else{done()}
+    }
+    function done(){
+      $('state').textContent='';
+      $('hw').classList.add('beat');
+      last={done:true,tier:tierIdx(r.score),pick:r.pick};renderText();
+      for(var i=0;i<3;i++){$('n'+(i+1)).textContent=r.s[i]+'%'}
+      $('res').classList.add('on');
+      setTimeout(function(){for(var i=0;i<3;i++){$('b'+(i+1)).style.width=r.s[i]+'%'}},150);
+      if(r.score>=60)hearts(r.score>=80?22:10);
+    }
+    raf=requestAnimationFrame(step);
+  }
+  function hearts(n){
+    for(var i=0;i<n;i++){
+      var h=document.createElement('div');h.className='p';h.textContent='♥';
+      h.style.left=Math.random()*100+'vw';h.style.bottom='-20px';
+      h.style.fontSize=(12+Math.random()*22)+'px';
+      h.style.animationDelay=(Math.random()*2)+'s';
+      document.body.appendChild(h);
+      setTimeout(function(el){el.remove()},9000,h);
+    }
+  }
+  document.querySelectorAll('.chip').forEach(function(c){c.addEventListener('click',function(){
+    type=c.dataset.t;
+    document.querySelectorAll('.chip').forEach(function(x){var on=x===c;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)});
+  })});
+  $('go').addEventListener('click',run);
+  ['a','b'].forEach(function(i){$(i).addEventListener('keydown',function(e){if(e.key==='Enter'){i==='a'?$('b').focus():run()}})});
+  $('again').addEventListener('click',function(){cancelAnimationFrame(raf);$('a').value='';$('b').value='';show('v1');$('a').focus()});
+})();
+</script>
+</body>
+</html>

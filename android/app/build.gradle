@@ -1,0 +1,29 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.mbg.lovecalculator'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.mbg.lovecalculator'
+        minSdk 24
+        targetSdk 34
+        versionCode (project.findProperty('vcode') ?: '1').toInteger()
+        versionName "1.${project.findProperty('vcode') ?: '0'}"
+    }
+    signingConfigs {
+        // مفتاح ثابت حتى تبقى توقيعات كل النسخ نفسها (تطبيق شخصي)
+        main {
+            storeFile file('../love.keystore')
+            storePassword 'lovecalc'
+            keyAlias 'love'
+            keyPassword 'lovecalc'
+        }
+    }
+    buildTypes {
+        release { signingConfig signingConfigs.main; minifyEnabled false }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
